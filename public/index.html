@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Hidden Menu — National Chartreuse Day</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #080e08;
+  --card-bg: #111a11;
+  --card-border: #1e2e1e;
+  --chartreuse: #D4E157;
+  --green-light: #A8C686;
+  --green-mid: #4a6a3a;
+  --gold: #C9A017;
+  --cream: #f0efe4;
+  --muted: #7a8a6a;
+  --danger: #e24b4a;
+  --success: #5DCF5D;
+  --yellow-bright: #FFD54F;
+  --yellow-glow: #FFEB3B;
+  --yellow-warm: #FFC107;
+}
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  color: var(--cream);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  width: 100%; height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-particles {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 0;
+}
+
+.bg-particles .drift {
+  position: absolute;
+  border-radius: 50%;
+  animation: drift linear infinite;
+}
+
+.bg-particles .swirl {
+  position: absolute;
+  border-radius: 50%;
+  animation: swirl ease-in-out infinite;
+}
+
+.bg-particles .orbit {
+  position: absolute;
+  border-radius: 50%;
+  animation: orbit linear infinite;
+}
+
+.bg-particles .firefly {
+  position: absolute;
+  border-radius: 50%;
+  animation: firefly ease-in-out infinite;
+  box-shadow: 0 0 6px 2px rgba(212, 225, 87, 0.3);
+}
+
+.bg-particles .wisp {
+  position: absolute;
+  width: 80px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 225, 87, 0.08), transparent);
+  animation: wisp linear infinite;
+  transform-origin: center;
+}
+
+@keyframes drift {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes swirl {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0; }
+  15% { opacity: 0.8; }
+  50% { transform: translate(80px, -120px) rotate(180deg) scale(1.5); opacity: 0.6; }
+  85% { opacity: 0.4; }
+  100% { transform: translate(-40px, -240px) rotate(360deg) scale(0.5); opacity: 0; }
+}
+
+@keyframes orbit {
+  0% { transform: rotate(0deg) translateX(var(--orbit-r)) rotate(0deg); opacity: 0.4; }
+  50% { opacity: 0.9; }
+  100% { transform: rotate(360deg) translateX(var(--orbit-r)) rotate(-360deg); opacity: 0.4; }
+}
+
+@keyframes firefly {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: 1; }
+  30% { transform: translate(20px, -30px); }
+  50% { opacity: 0.4; transform: translate(-10px, -60px); }
+  70% { transform: translate(30px, -40px); opacity: 0.9; }
+  90% { opacity: 0.2; transform: translate(-20px, -80px); }
+}
+
+@keyframes wisp {
+  0% { transform: translateX(-100px) rotate(var(--wisp-angle)); opacity: 0; }
+  30% { opacity: 0.6; }
+  70% { opacity: 0.4; }
+  100% { transform: translateX(500px) rotate(var(--wisp-angle)); opacity: 0; }
+}
+
+.card-swirl {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-swirl span {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: rgba(212, 225, 87, 0.25);
+  border-radius: 50%;
+  animation: card-orbit ease-in-out infinite;
+}
+
+@keyframes card-orbit {
+  0% { transform: rotate(0deg) translateX(var(--cr)) translateY(0); opacity: 0.2; }
+  25% { opacity: 0.8; }
+  50% { transform: rotate(180deg) translateX(var(--cr)) translateY(-10px); opacity: 0.4; }
+  75% { opacity: 0.7; }
+  100% { transform: rotate(360deg) translateX(var(--cr)) translateY(0); opacity: 0.2; }
+}
+
+.stage {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 1;
+}
+
+.card {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 36px 28px;
+  text-align: center;
+  transform: translateY(60px);
+  opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+}
+
+.card.active {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.card.exiting {
+  transform: translateY(-40px);
+  opacity: 0;
+  transition: transform 0.4s ease-in, opacity 0.3s ease-in;
+}
+
+.card-overline {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.card h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+.card h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+.card p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.card p strong { color: var(--chartreuse); font-weight: 600; }
+
+.btn {
+  display: inline-block;
+  padding: 14px 36px;
+  border: 2px solid var(--chartreuse);
+  border-radius: 50px;
+  background: transparent;
+  color: var(--chartreuse);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  -webkit-appearance: none;
+}
+
+.btn:active, .btn:hover {
+  background: var(--chartreuse);
+  color: var(--bg);
+  transform: scale(0.97);
+}
+
+.btn-gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-gold:active, .btn-gold:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.tap-hint {
+  position: absolute;
+  bottom: 40px; left: 0; right: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  opacity: 0.5;
+  animation: pulse-hint 2s ease-in-out infinite;
+}
+
+@keyframes pulse-hint {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+
+.lore-year {
+  font-family: 'Playfair Display', serif;
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--chartreuse);
+  opacity: 0.2;
+  margin-bottom: -10px;
+}
+
+.drink-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--chartreuse);
+  margin: 12px 0 8px;
+}
+
+.drink-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.drink-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.drink-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid var(--green-mid);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--green-light);
+  margin-bottom: 20px;
+}
+
+.timer-wrap {
+  position: relative;
+  width: 80px; height: 80px;
+  margin: 0 auto 24px;
+}
+
+.timer-wrap svg {
+  width: 80px; height: 80px;
+  transform: rotate(-90deg);
+}
+
+.timer-wrap .track {
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 4;
+}
+
+.timer-wrap .progress {
+  fill: none;
+  stroke: var(--chartreuse);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke 0.3s;
+}
+
+.timer-wrap.urgent .progress { stroke: var(--danger); }
+
+.timer-num {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  color: var(--chartreuse);
+  transition: color 0.3s;
+}
+
+.timer-wrap.urgent .timer-num { color: var(--danger); }
+
+.quiz-question {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.3;
+  margin-bottom: 24px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.answer-btn {
+  padding: 14px 12px;
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  background: rgba(26, 42, 26, 0.5);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  -webkit-appearance: none;
+  line-height: 1.3;
+}
+
+.answer-btn:active {
+  transform: scale(0.96);
+}
+
+.answer-btn.selected {
+  border-color: var(--chartreuse);
+  background: rgba(212, 225, 87, 0.1);
+  color: var(--chartreuse);
+}
+
+.answer-btn.correct {
+  border-color: var(--success);
+  background: rgba(93, 207, 93, 0.15);
+  color: var(--success);
+  animation: pop 0.4s ease;
+}
+
+.answer-btn.wrong {
+  border-color: var(--danger);
+  background: rgba(226, 75, 74, 0.1);
+  color: var(--danger);
+  animation: shake 0.4s ease;
+}
+
+.answer-btn.reveal-correct {
+  border-color: var(--success);
+  background: rgba(93, 207, 93, 0.1);
+  color: var(--success);
+}
+
+.answer-btn.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.answers.full-width {
+  grid-template-columns: 1fr;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.unlock-icon {
+  width: 100px; height: 100px;
+  margin: 0 auto 24px;
+  position: relative;
+  animation: unlock-appear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes unlock-appear {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.unlock-icon svg {
+  width: 100%; height: 100%;
+}
+
+.unlock-glow {
+  position: absolute;
+  top: -20px; left: -20px; right: -20px; bottom: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 225, 87, 0.3) 0%, transparent 70%);
+  animation: glow-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.particles {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  z-index: -1;
+}
+
+.particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: var(--chartreuse);
+  border-radius: 50%;
+  animation: particle-fly 1.2s ease-out forwards;
+}
+
+@keyframes particle-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.unlock-text {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--chartreuse);
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.name-input {
+  width: 100%;
+  padding: 14px 20px;
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  background: rgba(26, 42, 26, 0.5);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+  margin-bottom: 20px;
+  -webkit-appearance: none;
+}
+
+.name-input:focus {
+  border-color: var(--chartreuse);
+}
+
+.name-input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.score-display {
+  font-family: 'Playfair Display', serif;
+  font-size: 56px;
+  font-weight: 900;
+  color: var(--chartreuse);
+  margin: 8px 0;
+}
+
+.score-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 14px;
+}
+
+.result-row:last-child { border-bottom: none; }
+
+.result-row .label { color: var(--muted); }
+.result-row .value { font-weight: 600; }
+.result-row .value.correct { color: var(--success); }
+.result-row .value.wrong { color: var(--danger); }
+.result-row .value.neutral { color: var(--chartreuse); }
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+
+.lb-row.you {
+  background: rgba(212, 225, 87, 0.1);
+  border: 1px solid rgba(212, 225, 87, 0.2);
+}
+
+.lb-rank {
+  width: 28px;
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lb-row.you .lb-rank { color: var(--chartreuse); }
+
+.lb-name {
+  flex: 1;
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.lb-row.you .lb-name { color: var(--chartreuse); }
+
+.lb-score {
+  font-weight: 700;
+  color: var(--green-light);
+}
+
+.lb-row.you .lb-score { color: var(--chartreuse); }
+
+.xp-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: rgba(212, 225, 87, 0.1);
+  border: 1px solid rgba(212, 225, 87, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chartreuse);
+  margin-top: 4px;
+}
+
+.collectibles {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 24px;
+}
+
+.collectible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.collectible svg {
+  width: 36px; height: 36px;
+  opacity: 0.25;
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+.collectible.earned svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(212, 225, 87, 0.5));
+}
+
+.collectible span {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.collectible.earned span { color: var(--chartreuse); }
+
+.divider {
+  width: 40px;
+  height: 2px;
+  background: var(--green-mid);
+  margin: 16px auto;
+  border-radius: 1px;
+}
+
+.welcome-glow {
+  position: absolute;
+  top: 30%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255, 235, 59, 0.08) 0%, rgba(255, 193, 7, 0.03) 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.3); }
+}
+
+.progress-dots {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.progress-dots .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--card-border);
+  transition: all 0.3s;
+}
+
+.progress-dots .dot.active {
+  background: var(--chartreuse);
+  width: 18px;
+  border-radius: 3px;
+}
+
+.progress-dots .dot.done {
+  background: var(--green-mid);
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="bg-particles" id="particles"></div>
+  <div class="welcome-glow" id="glow"></div>
+  <div class="card-swirl" id="card-swirl"></div>
+  <div class="stage" id="stage"></div>
+  <div class="progress-dots" id="dots"></div>
+</div>
+
+<script>
+const CIRC = 2 * Math.PI * 34;
+
+const HOURGLASS_SVG = `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M25 15h50v2c0 12-8 22-18 28l-7 5 7 5c10 6 18 16 18 28v2H25v-2c0-12 8-22 18-28l7-5-7-5C33 39 25 29 25 17v-2z" stroke="#D4E157" stroke-width="3" fill="rgba(212,225,87,0.1)"/>
+  <path d="M32 22c2 8 8 14 14 18h8c6-4 12-10 14-18H32z" fill="rgba(212,225,87,0.2)"/>
+  <line x1="50" y1="50" x2="50" y2="68" stroke="#D4E157" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</svg>`;
+
+const KEY_SVG = `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="35" cy="40" r="16" stroke="#D4E157" stroke-width="3" fill="rgba(212,225,87,0.1)"/>
+  <circle cx="35" cy="40" r="6" stroke="#D4E157" stroke-width="2" fill="none"/>
+  <path d="M50 44h30" stroke="#D4E157" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 44v10" stroke="#D4E157" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 44v8" stroke="#D4E157" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+
+const STEPS = [
+  { id: 'welcome', type: 'welcome' },
+  { id: 'drink', type: 'drink' },
+  { id: 'lore1', type: 'lore', year: '1605', title: 'A manuscript arrives',
+    text: 'A French military officer presents <strong>Carthusian monks</strong> with an alchemical manuscript — a formula for an <strong>"Elixir of Long Life."</strong>' },
+  { id: 'lore2', type: 'lore', year: '1764', title: '150 years to decode',
+    text: 'For over a century, monks labor to decipher the recipe. In 1764, <strong>Brother Jérôme Maubec</strong> finally perfects the formula — identical to the one poured today.' },
+  { id: 'poll', type: 'poll',
+    question: 'If monks handed you a secret recipe, what would you do?',
+    options: ['Drink it immediately', 'Study it for 150 years like they did', 'Open a speakeasy', 'Sell it and retire'] },
+  { id: 'lore3', type: 'lore', year: 'II', title: 'The last two keepers',
+    text: 'To this day, <strong>only two monks alive</strong> know the complete recipe. They are the sole keepers of a <strong>400-year-old secret.</strong>' },
+  { id: 'quiz1', type: 'quiz', timer: 15,
+    question: 'How many monks alive today know the Chartreuse recipe?',
+    options: ['1', '2', '5', 'The entire monastery'], correct: 1, xp: 150 },
+  { id: 'unlock1', type: 'unlock', icon: 'hourglass',
+    title: 'Hourglass Unlocked', text: '150 years of patience. You\'ve earned this.' },
+  { id: 'quiz2', type: 'quiz', timer: 15,
+    question: 'How many herbs and botanicals are in Chartreuse?',
+    options: ['42', '80', '130', '200+'], correct: 2, xp: 150 },
+  { id: 'quiz3', type: 'quiz', timer: 15,
+    question: 'What gives Yellow Chartreuse its golden color?',
+    options: ['Honey', 'Saffron', 'Turmeric', 'Aged in oak barrels'], correct: 1, xp: 150 },
+  { id: 'unlock2', type: 'unlock', icon: 'key',
+    title: 'Key Unlocked', text: 'The secret is yours.' },
+  { id: 'name', type: 'name' },
+  { id: 'results', type: 'results' },
+  { id: 'leaderboard', type: 'leaderboard' },
+  { id: 'unlocked', type: 'unlocked' }
+];
+
+let current = 0;
+let state = {
+  score: 0,
+  poll_answer: '',
+  quiz_answers: [],
+  name: '',
+  rank: 0,
+  total: 0,
+  hourglass: false,
+  key: false,
+  leaderboard: []
+};
+
+let timerInterval = null;
+let timerRemaining = 0;
+let useServer = true;
+
+const DB = {
+  getAll() {
+    try { return JSON.parse(localStorage.getItem('monks_secret_entries') || '[]'); }
+    catch { return []; }
+  },
+  save(entry) {
+    const data = this.getAll();
+    entry.timestamp = new Date().toISOString();
+    data.push(entry);
+    localStorage.setItem('monks_secret_entries', JSON.stringify(data));
+    return data;
+  },
+  leaderboard() {
+    return this.getAll().sort((a, b) => b.score - a.score).slice(0, 20);
+  },
+  rank(entry) {
+    const sorted = this.getAll().sort((a, b) => b.score - a.score);
+    return sorted.findIndex(e => e.timestamp === entry.timestamp) + 1;
+  }
+};
+
+function createParticles() {
+  const el = document.getElementById('particles');
+
+  for (let i = 0; i < 15; i++) {
+    const s = document.createElement('span');
+    s.className = 'drift';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 20 + 's';
+    s.style.animationDuration = (12 + Math.random() * 18) + 's';
+    const size = 1 + Math.random() * 2;
+    s.style.width = s.style.height = size + 'px';
+    s.style.background = 'rgba(168, 198, 134, ' + (0.05 + Math.random() * 0.08) + ')';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('span');
+    s.className = 'drift';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 20 + 's';
+    s.style.animationDuration = (10 + Math.random() * 16) + 's';
+    const size = 2 + Math.random() * 4;
+    s.style.width = s.style.height = size + 'px';
+    const yellows = ['rgba(255, 213, 79,', 'rgba(255, 235, 59,', 'rgba(255, 193, 7,'];
+    s.style.background = yellows[Math.floor(Math.random() * 3)] + (0.12 + Math.random() * 0.2) + ')';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.className = 'swirl';
+    const size = 3 + Math.random() * 5;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (10 + Math.random() * 80) + '%';
+    s.style.top = (50 + Math.random() * 50) + '%';
+    s.style.animationDelay = Math.random() * 12 + 's';
+    s.style.animationDuration = (8 + Math.random() * 10) + 's';
+    s.style.background = 'rgba(255, 235, 59, ' + (0.15 + Math.random() * 0.25) + ')';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('span');
+    s.className = 'orbit';
+    const size = 2 + Math.random() * 3;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (30 + Math.random() * 40) + '%';
+    s.style.top = (20 + Math.random() * 60) + '%';
+    s.style.setProperty('--orbit-r', (30 + Math.random() * 80) + 'px');
+    s.style.animationDuration = (10 + Math.random() * 15) + 's';
+    s.style.animationDelay = Math.random() * 8 + 's';
+    s.style.background = 'rgba(255, 213, 79, ' + (0.2 + Math.random() * 0.25) + ')';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.className = 'firefly';
+    const size = i < 6 ? (5 + Math.random() * 6) : (3 + Math.random() * 4);
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = (10 + Math.random() * 80) + '%';
+    s.style.animationDuration = (3 + Math.random() * 5) + 's';
+    s.style.animationDelay = Math.random() * 8 + 's';
+    s.style.background = 'rgba(255, 235, 59, 0.8)';
+    s.style.boxShadow = '0 0 ' + (8 + Math.random() * 12) + 'px ' + (3 + Math.random() * 5) + 'px rgba(255, 235, 59, 0.4)';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const s = document.createElement('span');
+    s.className = 'firefly';
+    const size = 2 + Math.random() * 3;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = (20 + Math.random() * 60) + '%';
+    s.style.animationDuration = (5 + Math.random() * 6) + 's';
+    s.style.animationDelay = Math.random() * 10 + 's';
+    s.style.background = 'rgba(168, 198, 134, 0.5)';
+    s.style.boxShadow = '0 0 6px 2px rgba(168, 198, 134, 0.2)';
+    el.appendChild(s);
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span');
+    s.className = 'wisp';
+    s.style.top = (15 + Math.random() * 70) + '%';
+    s.style.left = '-100px';
+    s.style.setProperty('--wisp-angle', (-15 + Math.random() * 30) + 'deg');
+    s.style.animationDuration = (10 + Math.random() * 10) + 's';
+    s.style.animationDelay = Math.random() * 15 + 's';
+    s.style.background = 'linear-gradient(90deg, transparent, rgba(255, 235, 59, 0.1), transparent)';
+    el.appendChild(s);
+  }
+
+  createCardSwirl();
+}
+
+function createCardSwirl() {
+  const el = document.getElementById('card-swirl');
+  el.style.top = '50%';
+  el.style.left = '50%';
+  el.style.transform = 'translate(-50%, -50%)';
+  el.style.width = '320px';
+  el.style.height = '400px';
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    const size = 2 + Math.random() * 4;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = '50%';
+    s.style.top = '50%';
+    s.style.setProperty('--cr', (120 + Math.random() * 80) + 'px');
+    s.style.animationDuration = (6 + Math.random() * 8) + 's';
+    s.style.animationDelay = (i * 0.4) + 's';
+    s.style.background = i < 10
+      ? 'rgba(255, 235, 59, ' + (0.2 + Math.random() * 0.3) + ')'
+      : 'rgba(168, 198, 134, ' + (0.1 + Math.random() * 0.15) + ')';
+    el.appendChild(s);
+  }
+}
+
+function renderDots() {
+  const el = document.getElementById('dots');
+  const total = STEPS.length;
+  el.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' active' : i < current ? ' done' : '');
+    el.appendChild(d);
+  }
+}
+
+function showCard(html, cb) {
+  const stage = document.getElementById('stage');
+  const existing = stage.querySelector('.card');
+  if (existing) {
+    existing.classList.add('exiting');
+    existing.classList.remove('active');
+    setTimeout(() => {
+      stage.innerHTML = html;
+      const card = stage.querySelector('.card');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          card.classList.add('active');
+          if (cb) cb();
+        });
+      });
+    }, 400);
+  } else {
+    stage.innerHTML = html;
+    const card = stage.querySelector('.card');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        card.classList.add('active');
+        if (cb) cb();
+      });
+    });
+  }
+}
+
+function advance() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  current++;
+  if (current < STEPS.length) {
+    renderStep();
+    renderDots();
+  }
+}
+
+function renderStep() {
+  const step = STEPS[current];
+  switch(step.type) {
+    case 'welcome': renderWelcome(); break;
+    case 'drink': renderDrink(); break;
+    case 'lore': renderLore(step); break;
+    case 'poll': renderPoll(step); break;
+    case 'quiz': renderQuiz(step); break;
+    case 'unlock': renderUnlock(step); break;
+    case 'name': renderName(); break;
+    case 'results': renderResults(); break;
+    case 'leaderboard': renderLeaderboard(); break;
+    case 'unlocked': renderUnlocked(); break;
+  }
+  renderDots();
+}
+
+function renderWelcome() {
+  showCard(`
+    <div class="card">
+      <div class="card-overline">The James Room presents</div>
+      <h1 style="font-size:40px; margin-bottom:8px;">The Hidden<br>Menu</h1>
+      <div class="divider"></div>
+      <p style="font-size:14px;">National Chartreuse Day<br>May 16, 2026</p>
+      <div class="collectibles">
+        <div class="collectible" id="c-hourglass">${HOURGLASS_SVG}<span>Hourglass</span></div>
+        <div class="collectible" id="c-key">${KEY_SVG}<span>Key</span></div>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:24px;">Collect both to unlock the recipe</p>
+      <button class="btn" onclick="advance()">Tap to Start</button>
+    </div>
+  `);
+}
+
+function renderDrink() {
+  showCard(`
+    <div class="card">
+      <div class="drink-badge">Secret Menu</div>
+      <div class="drink-name">The Monks' Elixir</div>
+      <div class="drink-price">$18</div>
+      <p class="drink-desc">Herradura Blanco meets a 400-year-old monastery secret.</p>
+      <p style="font-size:13px; color:var(--cream); font-style:italic; margin-bottom:24px; line-height:1.6;">Order the drink from your server and complete the challenge to unlock the recipe.</p>
+      <button class="btn" onclick="advance()">Unlock the Recipe</button>
+    </div>
+  `);
+}
+
+function renderLore(step) {
+  showCard(`
+    <div class="card" onclick="advance()">
+      <div class="lore-year">${step.year}</div>
+      <h2>${step.title}</h2>
+      <div class="divider"></div>
+      <p>${step.text}</p>
+      <div style="font-size:12px; letter-spacing:2px; color:var(--muted); opacity:0.5; margin-top:8px;">TAP TO CONTINUE</div>
+    </div>
+  `);
+}
+
+function renderPoll(step) {
+  showCard(`
+    <div class="card">
+      <div class="card-overline">Poll</div>
+      <div class="quiz-question">${step.question}</div>
+      <div class="answers full-width" id="poll-answers">
+        ${step.options.map((o, i) =>
+          `<button class="answer-btn" onclick="selectPoll(${i}, '${o.replace(/'/g, "\\'")}')">${o}</button>`
+        ).join('')}
+      </div>
+      <div class="xp-badge" style="margin-top:16px;">+75 XP</div>
+    </div>
+  `);
+}
+
+function selectPoll(index, text) {
+  state.poll_answer = text;
+  state.score += 75;
+  const btns = document.querySelectorAll('#poll-answers .answer-btn');
+  btns.forEach((b, i) => {
+    if (i === index) b.classList.add('selected');
+    b.classList.add('disabled');
+  });
+  setTimeout(advance, 800);
+}
+
+function renderQuiz(step) {
+  timerRemaining = step.timer;
+  showCard(`
+    <div class="card">
+      <div class="timer-wrap" id="timer-wrap">
+        <svg viewBox="0 0 80 80">
+          <circle class="track" cx="40" cy="40" r="34"/>
+          <circle class="progress" cx="40" cy="40" r="34"
+            stroke-dasharray="${CIRC}" stroke-dashoffset="0" id="timer-ring"/>
+        </svg>
+        <span class="timer-num" id="timer-num">${step.timer}</span>
+      </div>
+      <div class="quiz-question">${step.question}</div>
+      <div class="answers" id="quiz-answers">
+        ${step.options.map((o, i) =>
+          `<button class="answer-btn" onclick="selectQuiz(${i})">${o}</button>`
+        ).join('')}
+      </div>
+    </div>
+  `, () => startTimer(step));
+}
+
+function startTimer(step) {
+  const ring = document.getElementById('timer-ring');
+  const num = document.getElementById('timer-num');
+  const wrap = document.getElementById('timer-wrap');
+  if (!ring || !num) return;
+
+  let elapsed = 0;
+  const total = step.timer;
+
+  timerInterval = setInterval(() => {
+    elapsed += 0.1;
+    timerRemaining = Math.max(0, total - elapsed);
+    const frac = elapsed / total;
+    ring.setAttribute('stroke-dashoffset', (frac * CIRC).toString());
+    num.textContent = Math.ceil(timerRemaining);
+
+    if (timerRemaining <= 5) wrap.classList.add('urgent');
+
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      handleTimeout(step);
+    }
+  }, 100);
+}
+
+function handleTimeout(step) {
+  const btns = document.querySelectorAll('#quiz-answers .answer-btn');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === step.correct) b.classList.add('reveal-correct');
+  });
+  state.quiz_answers.push({
+    question: step.question,
+    selected: 'Timed out',
+    correct: false,
+    xp: 0,
+    time_left: 0
+  });
+  setTimeout(advance, 1500);
+}
+
+function selectQuiz(index) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  const step = STEPS[current];
+  const isCorrect = index === step.correct;
+  const timeBonus = Math.round(timerRemaining) * 5;
+  const xp = isCorrect ? step.xp + timeBonus : 0;
+
+  state.quiz_answers.push({
+    question: step.question,
+    selected: step.options[index],
+    correct: isCorrect,
+    xp: xp,
+    time_left: Math.round(timerRemaining)
+  });
+
+  if (isCorrect) state.score += xp;
+
+  const btns = document.querySelectorAll('#quiz-answers .answer-btn');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === index) b.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (i === step.correct && !isCorrect) {
+      setTimeout(() => b.classList.add('reveal-correct'), 400);
+    }
+  });
+
+  setTimeout(advance, 1500);
+}
+
+function renderUnlock(step) {
+  const svg = step.icon === 'hourglass' ? HOURGLASS_SVG : KEY_SVG;
+  if (step.icon === 'hourglass') state.hourglass = true;
+  if (step.icon === 'key') state.key = true;
+
+  const particlesHTML = Array.from({length: 12}, (_, i) => {
+    const angle = (i / 12) * Math.PI * 2;
+    const dist = 60 + Math.random() * 40;
+    const x = Math.cos(angle) * dist;
+    const y = Math.sin(angle) * dist;
+    return `<div class="particle" style="animation-delay:${i * 0.05}s; --tx:${x}px; --ty:${y}px;"></div>`;
+  }).join('');
+
+  showCard(`
+    <div class="card">
+      <div class="unlock-icon">
+        <div class="unlock-glow"></div>
+        ${svg}
+        <div class="particles">${particlesHTML}</div>
+      </div>
+      <h2 style="color:var(--chartreuse);">${step.title}</h2>
+      <p>${step.text}</p>
+      <div class="unlock-text">Collected</div>
+    </div>
+  `);
+
+  const particles = document.querySelectorAll('.particle');
+  particles.forEach(p => {
+    const tx = p.style.getPropertyValue('--tx');
+    const ty = p.style.getPropertyValue('--ty');
+    p.style.animation = 'none';
+    p.offsetHeight;
+    p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${tx},${ty}) scale(0)`, opacity: 0 }
+    ], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+  });
+
+  setTimeout(advance, 2500);
+}
+
+function renderName() {
+  showCard(`
+    <div class="card">
+      <div class="card-overline">Almost there</div>
+      <h2>Enter your name</h2>
+      <p>See where you land on the leaderboard.</p>
+      <input type="text" class="name-input" id="name-input" placeholder="Your name" maxlength="20" autocomplete="off" autofocus />
+      <button class="btn" onclick="submitName()">See my score</button>
+    </div>
+  `, () => {
+    const inp = document.getElementById('name-input');
+    if (inp) {
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitName(); });
+      setTimeout(() => inp.focus(), 600);
+    }
+  });
+}
+
+async function submitName() {
+  const inp = document.getElementById('name-input');
+  const name = (inp ? inp.value.trim() : '') || 'Anonymous';
+  state.name = name;
+
+  const entry = {
+    name: state.name,
+    score: state.score,
+    poll_answer: state.poll_answer,
+    quiz_answers: state.quiz_answers
+  };
+
+  DB.save(entry);
+
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+    const data = await res.json();
+    state.rank = data.rank;
+    state.total = data.total;
+
+    const lbRes = await fetch('/api/leaderboard');
+    state.leaderboard = await lbRes.json();
+  } catch (e) {
+    useServer = false;
+    const allEntries = DB.getAll();
+    allEntries.sort((a, b) => b.score - a.score);
+    state.leaderboard = allEntries.slice(0, 20);
+    state.rank = allEntries.findIndex(x => x.name === state.name && x.score === state.score) + 1;
+    state.total = allEntries.length;
+  }
+
+  advance();
+}
+
+function renderResults() {
+  const qa = state.quiz_answers;
+  showCard(`
+    <div class="card">
+      <div class="card-overline">Your results</div>
+      <div class="score-display">${state.score}</div>
+      <div class="score-label">Total XP</div>
+      <div class="collectibles">
+        <div class="collectible ${state.hourglass ? 'earned' : ''}">${HOURGLASS_SVG}<span>Hourglass</span></div>
+        <div class="collectible ${state.key ? 'earned' : ''}">${KEY_SVG}<span>Key</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-row"><span class="label">Poll</span><span class="value neutral">+75 XP</span></div>
+      ${qa.map((q, i) => `
+        <div class="result-row">
+          <span class="label">Quiz ${i + 1}</span>
+          <span class="value ${q.correct ? 'correct' : 'wrong'}">${q.correct ? '+' + q.xp + ' XP' : 'Missed'}</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:20px;">
+        <button class="btn" onclick="advance()">Leaderboard</button>
+      </div>
+    </div>
+  `);
+}
+
+function renderLeaderboard() {
+  const lb = state.leaderboard.slice(0, 10);
+  const rows = lb.map((entry, i) => {
+    const isYou = entry.name === state.name && entry.score === state.score;
+    return `<div class="lb-row ${isYou ? 'you' : ''}">
+      <span class="lb-rank">${i + 1}</span>
+      <span class="lb-name">${entry.name}${isYou ? ' (you)' : ''}</span>
+      <span class="lb-score">${entry.score} XP</span>
+    </div>`;
+  }).join('');
+
+  showCard(`
+    <div class="card">
+      <div class="card-overline">Leaderboard</div>
+      <h2 style="margin-bottom:20px;">Top Scores</h2>
+      ${rows || '<p>Be the first on the board.</p>'}
+      ${state.rank > 0 ? `<p style="font-size:13px; margin-top:16px;">You ranked <strong>#${state.rank}</strong> of ${state.total}</p>` : ''}
+      <div style="margin-top:20px;">
+        <button class="btn btn-gold" onclick="advance()">Unlock the recipe</button>
+      </div>
+    </div>
+  `);
+}
+
+function renderUnlocked() {
+  document.getElementById('glow').style.background = 'radial-gradient(circle, rgba(255,235,59,0.15) 0%, rgba(255,193,7,0.05) 40%, transparent 70%)';
+
+  showCard(`
+    <div class="card">
+      <div class="card-overline" style="color:var(--chartreuse);">Recipe Unlocked</div>
+      <div class="collectibles" style="margin-bottom:8px;">
+        <div class="collectible earned">${HOURGLASS_SVG}<span>Hourglass</span></div>
+        <div class="collectible earned">${KEY_SVG}<span>Key</span></div>
+      </div>
+      <h2 style="color:var(--chartreuse); font-size:26px;">The Monks' Elixir</h2>
+      <div class="divider"></div>
+      <div style="text-align:left; padding: 0 8px;">
+        <p style="font-size:13px; margin-bottom:8px; color:var(--cream);"><strong style="color:var(--yellow-bright);">Herradura Blanco</strong></p>
+        <p style="font-size:13px; margin-bottom:8px; color:var(--cream);"><strong style="color:var(--yellow-bright);">Suze</strong></p>
+        <p style="font-size:13px; margin-bottom:8px; color:var(--cream);"><strong style="color:var(--yellow-bright);">Yellow Chartreuse</strong></p>
+        <p style="font-size:13px; margin-bottom:16px; color:var(--cream);"><strong style="color:var(--yellow-bright);">Lemon</strong></p>
+      </div>
+      <p style="font-size:13px; font-style:italic;">A formula 400 years in the making.<br>Only two monks know the original.<br>Now you know how to drink it.</p>
+      <div style="margin-top:20px;">
+        <button class="btn btn-gold" onclick="orderDrink()">Order with your Server</button>
+      </div>
+    </div>
+  `);
+}
+
+function orderDrink() {
+  const btn = document.querySelector('.btn-gold');
+  if (btn) {
+    btn.textContent = 'Enjoy the elixir';
+    btn.style.pointerEvents = 'none';
+    btn.style.background = 'var(--gold)';
+    btn.style.color = 'var(--bg)';
+  }
+}
+
+createParticles();
+renderStep();
+renderDots();
+</script>
+
+</body>
+</html>
